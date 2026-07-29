@@ -289,6 +289,26 @@ stellar contract invoke --id CAAW34RVSG7O2ZS6LRKDVUCD2LELEEWTC4FWROIAXR2PZH636EM
 # → {"recipient":"G...","reported_at":1783605572,"success":true,"target":"10000000","total":"10000000"}
 ```
 
+### Post-migration smoke test (deposit → claim → registry record)
+
+Re-run after migrating to `@stellar/stellar-sdk@16` (see the commit history) to confirm the write path — `simulateTransaction`/`prepareTransaction`, which the old deprecated `stellar-sdk@13` package could no longer decode against current testnet — actually works end-to-end again. A fresh registry + campaign pair, funded via friendbot, goal met exactly, then claimed:
+
+| Field | Value |
+|------|-------|
+| **Registry Contract ID** | [`CCFZLIOCI2ATC6H566R6ZVUYJBP6T7MA3PJQY7P4MJIWSA7GY3PJEYE7`](https://stellar.expert/explorer/testnet/contract/CCFZLIOCI2ATC6H566R6ZVUYJBP6T7MA3PJQY7P4MJIWSA7GY3PJEYE7) |
+| **Campaign Contract ID** | [`CBQ552WVS5DCE7LCZB6ZEPYP6M42BGNVZUCUCKHAEZLH3TZFDVGZE7TB`](https://stellar.expert/explorer/testnet/contract/CBQ552WVS5DCE7LCZB6ZEPYP6M42BGNVZUCUCKHAEZLH3TZFDVGZE7TB) |
+| **`deposit`** (3 XLM, met the goal exactly) | [`f0b5a681...`](https://stellar.expert/explorer/testnet/tx/f0b5a68104ce52f734aa1810066ef8588b08b29858dd35836385563c2e5430f8) |
+| **`claim`** (+ Registry `logged` event) | [`0646b8f9...`](https://stellar.expert/explorer/testnet/tx/0646b8f9b89045d9e8f9e8530ee6a3baaea6fef24d57869d7264b989f07d383f) |
+
+```bash
+stellar contract invoke --id CCFZLIOCI2ATC6H566R6ZVUYJBP6T7MA3PJQY7P4MJIWSA7GY3PJEYE7 \
+  --source <any-account> --network testnet -- \
+  get_result --campaign CBQ552WVS5DCE7LCZB6ZEPYP6M42BGNVZUCUCKHAEZLH3TZFDVGZE7TB
+# → {"recipient":"GCGWMB7K...","reported_at":1785338398,"success":true,"target":"30000000","total":"30000000"}
+```
+
+This was a single-operator functional test (one owner key, one donor key, both freshly generated and friendbot-funded), not user traction — it confirms the mechanism works post-fix, it isn't evidence of the Level 5/6/7 real-user requirements.
+
 ### Screenshots / demo
 
 | Field | Value |
